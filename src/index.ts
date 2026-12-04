@@ -32,9 +32,12 @@ async function main() {
 
   // Each feed takes the median of every source that responds, so a single
   // exchange outage or outlier doesn't block or skew the submission.
+  // Sources that disagree by more than MAX_SOURCE_DEVIATION_BPS are logged.
   const adapters: FeedAdapter[] = config.activeFeeds.map(
     (feedId) =>
-      new MedianAdapter(feedId, [new CoinGeckoAdapter(feedId), new BinanceAdapter(feedId)])
+      new MedianAdapter(feedId, [new CoinGeckoAdapter(feedId), new BinanceAdapter(feedId)], {
+        maxDeviationBps: config.maxSourceDeviationBps,
+      })
   );
 
   // Run immediately, then on interval. Cycles never overlap: a slow cycle

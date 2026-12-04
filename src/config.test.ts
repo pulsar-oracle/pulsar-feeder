@@ -62,6 +62,23 @@ test("loadConfig splits and trims ACTIVE_FEEDS", () => {
   });
 });
 
+test("loadConfig defaults MAX_SOURCE_DEVIATION_BPS to 200 (2%)", () => {
+  withEnv({ ...REQUIRED_ENV, MAX_SOURCE_DEVIATION_BPS: undefined }, () => {
+    assert.equal(loadConfig().maxSourceDeviationBps, 200);
+  });
+  withEnv({ ...REQUIRED_ENV, MAX_SOURCE_DEVIATION_BPS: "50" }, () => {
+    assert.equal(loadConfig().maxSourceDeviationBps, 50);
+  });
+});
+
+test("loadConfig rejects an invalid MAX_SOURCE_DEVIATION_BPS", () => {
+  for (const bad of ["0", "-5", "1.5", "2%", ""]) {
+    withEnv({ ...REQUIRED_ENV, MAX_SOURCE_DEVIATION_BPS: bad }, () => {
+      assert.throws(() => loadConfig(), /Invalid MAX_SOURCE_DEVIATION_BPS/, `value ${bad}`);
+    });
+  }
+});
+
 test("horizonUrl picks mainnet vs testnet endpoint", () => {
   withEnv({ ...REQUIRED_ENV, STELLAR_NETWORK: "mainnet" }, () => {
     assert.equal(horizonUrl(loadConfig()), "https://horizon.stellar.org");

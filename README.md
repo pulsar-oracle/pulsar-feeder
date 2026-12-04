@@ -50,10 +50,17 @@ npm run start
 | `FEEDER_SECRET_KEY` | Feeder's Stellar secret key | — |
 | `SUBMISSION_INTERVAL` | Seconds between submissions | `60` |
 | `ACTIVE_FEEDS` | Comma-separated feed IDs, e.g. `XLM_USD,BTC_USD` | `XLM_USD` |
+| `MAX_SOURCE_DEVIATION_BPS` | Warn when a source is this far from the median (basis points, 100 = 1%) | `200` |
 
 ## How Prices Are Sourced
 
 Each feed queries every configured source (currently CoinGecko and Binance) in parallel and submits the **median** of the ones that respond. If a source is down, rate-limited or geo-blocked, the feeder logs a warning and carries on with the rest; it skips a feed only when every source fails.
+
+If the responding sources disagree by more than `MAX_SOURCE_DEVIATION_BPS`, the feeder logs a warning with each source's value. With two sources the median is their average, so a large gap usually means one of them is wrong and worth investigating.
+
+## Submission Retries
+
+Transient failures (network errors, RPC congestion, a stale sequence number, confirmation timeouts) are retried up to 3 times with exponential backoff. Failures retrying can't fix are not: the contract rejecting the call (e.g. the feeder isn't authorized yet), a transaction that failed on-chain, or an invalid secret key.
 
 ## Adding a Data Source
 

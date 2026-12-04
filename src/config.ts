@@ -7,6 +7,8 @@ export interface Config {
   secretKey: string;
   intervalSeconds: number;
   activeFeeds: string[];
+  /** Warn when a source differs from the median by more than this (basis points). */
+  maxSourceDeviationBps: number;
 }
 
 function parseNetwork(value: string | undefined): "testnet" | "mainnet" {
@@ -27,6 +29,16 @@ function parseIntervalSeconds(value: string | undefined): number {
   return interval;
 }
 
+function parseDeviationBps(value: string | undefined): number {
+  const raw = value ?? "200";
+  if (!/^\d+$/.test(raw) || Number(raw) <= 0) {
+    throw new Error(
+      `Invalid MAX_SOURCE_DEVIATION_BPS: "${value}" (expected a positive integer, e.g. 200 = 2%)`
+    );
+  }
+  return Number(raw);
+}
+
 export function loadConfig(): Config {
   const required = (key: string): string => {
     const val = process.env[key];
@@ -41,6 +53,7 @@ export function loadConfig(): Config {
     secretKey: required("FEEDER_SECRET_KEY"),
     intervalSeconds: parseIntervalSeconds(process.env.SUBMISSION_INTERVAL),
     activeFeeds: (process.env.ACTIVE_FEEDS ?? "XLM_USD").split(",").map((f) => f.trim()),
+    maxSourceDeviationBps: parseDeviationBps(process.env.MAX_SOURCE_DEVIATION_BPS),
   };
 }
 
