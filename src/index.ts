@@ -1,5 +1,5 @@
 import { loadConfig } from "./config";
-import { CoinGeckoAdapter, BinanceAdapter } from "./adapters";
+import { CoinGeckoAdapter } from "./adapters";
 import type { FeedAdapter } from "./adapters";
 import { submitFeedValue } from "./submitter";
 import { runEvery } from "./scheduler";

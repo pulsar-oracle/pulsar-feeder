@@ -20,7 +20,9 @@ export async function fetchJson<T>(
     return (await res.json()) as T;
   } catch (err) {
     if ((err as Error).name === "TimeoutError") {
-      throw new Error(`${source} request timed out after ${timeoutMs}ms`);
+      throw new Error(`${source} request timed out after ${timeoutMs}ms`, {
+        cause: err,
+      });
     }
     throw err;
   }
