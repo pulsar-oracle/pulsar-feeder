@@ -1,5 +1,5 @@
 import { loadConfig } from "./config";
-import { CoinGeckoAdapter } from "./adapters";
+import { BinanceAdapter, CoinGeckoAdapter, MedianAdapter } from "./adapters";
 import type { FeedAdapter } from "./adapters";
 import { submitFeedValue } from "./submitter";
 import { runEvery } from "./scheduler";
@@ -21,8 +21,11 @@ async function main() {
   console.log(`Pulsar feeder starting on ${config.network}`);
   console.log(`Active feeds: ${config.activeFeeds.join(", ")}`);
 
+  // Each feed takes the median of every source that responds, so a single
+  // exchange outage or outlier doesn't block or skew the submission.
   const adapters: FeedAdapter[] = config.activeFeeds.map(
-    (feedId) => new CoinGeckoAdapter(feedId)
+    (feedId) =>
+      new MedianAdapter(feedId, [new CoinGeckoAdapter(feedId), new BinanceAdapter(feedId)])
   );
 
   // Run immediately, then on interval. Cycles never overlap: a slow cycle

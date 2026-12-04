@@ -51,9 +51,13 @@ npm run start
 | `SUBMISSION_INTERVAL` | Seconds between submissions | `60` |
 | `ACTIVE_FEEDS` | Comma-separated feed IDs, e.g. `XLM_USD,BTC_USD` | `XLM_USD` |
 
+## How Prices Are Sourced
+
+Each feed queries every configured source (currently CoinGecko and Binance) in parallel and submits the **median** of the ones that respond. If a source is down, rate-limited or geo-blocked, the feeder logs a warning and carries on with the rest; it skips a feed only when every source fails.
+
 ## Adding a Data Source
 
-Implement the `FeedAdapter` interface in `src/adapters/`:
+Implement the `FeedAdapter` interface in `src/adapters/`, using `fetchJson` from `src/adapters/http.ts` so requests time out:
 
 ```ts
 export interface FeedAdapter {
@@ -61,6 +65,8 @@ export interface FeedAdapter {
   fetchValue(): Promise<bigint>;  // scaled by 1_000_000
 }
 ```
+
+Then add it to the `MedianAdapter` source list in `src/index.ts`.
 
 ## Development
 

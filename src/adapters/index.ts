@@ -9,3 +9,4 @@ export interface FeedAdapter {
 
 export { CoinGeckoAdapter } from "./coingecko";
 export { BinanceAdapter } from "./binance";
+export { MedianAdapter } from "./median";
