@@ -3,12 +3,21 @@ import { BinanceAdapter, CoinGeckoAdapter, MedianAdapter } from "./adapters";
 import type { FeedAdapter } from "./adapters";
 import { submitFeedValue } from "./submitter";
 import { runEvery } from "./scheduler";
+import { withRetry } from "./retry";
 
 async function runCycle(adapters: FeedAdapter[], config: ReturnType<typeof loadConfig>) {
   for (const adapter of adapters) {
     try {
       const value = await adapter.fetchValue();
-      await submitFeedValue(config, adapter.feedId, value);
+      // Transient RPC/network failures are retried with backoff; contract
+      // rejections and on-chain failures are not (see submitter.ts).
+      await withRetry(() => submitFeedValue(config, adapter.feedId, value), {
+        onRetry: (err, attempt, delayMs) =>
+          console.warn(
+            `[${adapter.feedId}] submit attempt ${attempt} failed (${err.message}); ` +
+              `retrying in ${delayMs}ms`
+          ),
+      });
       console.log(`[${adapter.feedId}] ✓ submitted ${value}`);
     } catch (err) {
       console.error(`[${adapter.feedId}] ✗ error:`, (err as Error).message);
