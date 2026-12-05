@@ -4,6 +4,7 @@ import type { FeedAdapter } from "./adapters";
 import { submitFeedValue } from "./submitter";
 import { runEvery } from "./scheduler";
 import { withRetry } from "./retry";
+import { runPreflight } from "./preflight";
 
 async function runCycle(adapters: FeedAdapter[], config: ReturnType<typeof loadConfig>) {
   for (const adapter of adapters) {
@@ -29,6 +30,10 @@ async function main() {
   const config = loadConfig();
   console.log(`Pulsar feeder starting on ${config.network}`);
   console.log(`Active feeds: ${config.activeFeeds.join(", ")}`);
+
+  // Surface setup problems (feeder not authorized, feed not registered) once
+  // with the fix, instead of only as repeated rejections every cycle.
+  await runPreflight(config);
 
   // Each feed takes the median of every source that responds, so a single
   // exchange outage or outlier doesn't block or skew the submission.

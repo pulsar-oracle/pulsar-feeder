@@ -15,7 +15,7 @@ const TX_TIMEOUT_SECONDS = 30;
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 30_000;
 
-function networkPassphrase(network: Config["network"]): string {
+export function networkPassphrase(network: Config["network"]): string {
   return network === "mainnet" ? Networks.PUBLIC : Networks.TESTNET;
 }
 

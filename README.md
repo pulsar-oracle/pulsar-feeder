@@ -58,6 +58,10 @@ Each feed queries every configured source (currently CoinGecko and Binance) in p
 
 If the responding sources disagree by more than `MAX_SOURCE_DEVIATION_BPS`, the feeder logs a warning with each source's value. With two sources the median is their average, so a large gap usually means one of them is wrong and worth investigating.
 
+## Startup Check
+
+The contract only accepts submissions from feeders the admin has approved (`add_feeder`), for feeds that are registered (`register_feed`). On startup the feeder reads both lists from the contract (a free, read-only simulation) and logs what to fix if this feeder isn't approved or any of `ACTIVE_FEEDS` isn't registered, including the exact admin command. It keeps running either way, so it starts submitting as soon as the admin fixes the setup.
+
 ## Submission Retries
 
 Transient failures (network errors, RPC congestion, a stale sequence number, confirmation timeouts) are retried up to 3 times with exponential backoff. Failures retrying can't fix are not: the contract rejecting the call (e.g. the feeder isn't authorized yet), a transaction that failed on-chain, or an invalid secret key.
