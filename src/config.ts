@@ -9,6 +9,8 @@ export interface Config {
   activeFeeds: string[];
   /** Warn when a source differs from the median by more than this (basis points). */
   maxSourceDeviationBps: number;
+  /** Port for the GET /health endpoint; unset disables it. */
+  healthPort?: number;
 }
 
 function parseNetwork(value: string | undefined): "testnet" | "mainnet" {
@@ -39,6 +41,15 @@ function parseDeviationBps(value: string | undefined): number {
   return Number(raw);
 }
 
+function parseHealthPort(value: string | undefined): number | undefined {
+  if (value === undefined || value === "") return undefined;
+  const port = Number(value);
+  if (!/^\d+$/.test(value) || port < 1 || port > 65535) {
+    throw new Error(`Invalid HEALTH_PORT: "${value}" (expected 1-65535)`);
+  }
+  return port;
+}
+
 export function loadConfig(): Config {
   const required = (key: string): string => {
     const val = process.env[key];
@@ -54,6 +65,7 @@ export function loadConfig(): Config {
     intervalSeconds: parseIntervalSeconds(process.env.SUBMISSION_INTERVAL),
     activeFeeds: (process.env.ACTIVE_FEEDS ?? "XLM_USD").split(",").map((f) => f.trim()),
     maxSourceDeviationBps: parseDeviationBps(process.env.MAX_SOURCE_DEVIATION_BPS),
+    healthPort: parseHealthPort(process.env.HEALTH_PORT),
   };
 }
 

@@ -51,6 +51,7 @@ npm run start
 | `SUBMISSION_INTERVAL` | Seconds between submissions | `60` |
 | `ACTIVE_FEEDS` | Comma-separated feed IDs, e.g. `XLM_USD,BTC_USD` | `XLM_USD` |
 | `MAX_SOURCE_DEVIATION_BPS` | Warn when a source is this far from the median (basis points, 100 = 1%) | `200` |
+| `HEALTH_PORT` | Serve `GET /health` on this port | disabled |
 
 ## How Prices Are Sourced
 
@@ -65,6 +66,20 @@ The contract only accepts submissions from feeders the admin has approved (`add_
 ## Submission Retries
 
 Transient failures (network errors, RPC congestion, a stale sequence number, confirmation timeouts) are retried up to 3 times with exponential backoff. Failures retrying can't fix are not: the contract rejecting the call (e.g. the feeder isn't authorized yet), a transaction that failed on-chain, or an invalid secret key.
+
+## Health Check
+
+Set `HEALTH_PORT` to serve `GET /health`. It returns `200` while every active feed has submitted successfully within the last three intervals (newly started feeds get one such window to start), and `503` otherwise, so Docker, Kubernetes or an uptime monitor can restart or alert on a stuck feeder:
+
+```json
+{
+  "status": "ok",
+  "uptimeSeconds": 412,
+  "feeds": {
+    "XLM_USD": { "healthy": true, "lastSuccessAt": "2026-12-05T10:31:02.118Z", "lastError": null }
+  }
+}
+```
 
 ## Adding a Data Source
 

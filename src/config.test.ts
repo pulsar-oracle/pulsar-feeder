@@ -79,6 +79,23 @@ test("loadConfig rejects an invalid MAX_SOURCE_DEVIATION_BPS", () => {
   }
 });
 
+test("loadConfig leaves HEALTH_PORT disabled unless set", () => {
+  withEnv({ ...REQUIRED_ENV, HEALTH_PORT: undefined }, () => {
+    assert.equal(loadConfig().healthPort, undefined);
+  });
+  withEnv({ ...REQUIRED_ENV, HEALTH_PORT: "8080" }, () => {
+    assert.equal(loadConfig().healthPort, 8080);
+  });
+});
+
+test("loadConfig rejects an invalid HEALTH_PORT", () => {
+  for (const bad of ["0", "65536", "http", "80.5"]) {
+    withEnv({ ...REQUIRED_ENV, HEALTH_PORT: bad }, () => {
+      assert.throws(() => loadConfig(), /Invalid HEALTH_PORT/, `value ${bad}`);
+    });
+  }
+});
+
 test("horizonUrl picks mainnet vs testnet endpoint", () => {
   withEnv({ ...REQUIRED_ENV, STELLAR_NETWORK: "mainnet" }, () => {
     assert.equal(horizonUrl(loadConfig()), "https://horizon.stellar.org");
