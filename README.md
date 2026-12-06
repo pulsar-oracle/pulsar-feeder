@@ -81,6 +81,10 @@ Set `HEALTH_PORT` to serve `GET /health`. It returns `200` while every active fe
 }
 ```
 
+## Stopping
+
+On `SIGTERM` or `SIGINT` (`docker stop`, Kubernetes, Ctrl-C) the feeder lets the submission in progress confirm, skips the rest of the cycle and any retries, and exits. Between cycles it exits at once. A second signal exits immediately. If the process is killed before a submission confirms, the transaction may still land; it just isn't logged.
+
 ## Adding a Data Source
 
 Implement the `FeedAdapter` interface in `src/adapters/`, using `fetchJson` from `src/adapters/http.ts` so requests time out:
