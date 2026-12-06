@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadConfig, horizonUrl } from "./config";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadConfig, loadDotEnv, horizonUrl } from "./config";
 
 const REQUIRED_ENV = {
   PULSAR_CONTRACT_ID: "CCONTRACT",
@@ -103,4 +106,32 @@ test("horizonUrl picks mainnet vs testnet endpoint", () => {
   withEnv({ ...REQUIRED_ENV, STELLAR_NETWORK: "testnet" }, () => {
     assert.equal(horizonUrl(loadConfig()), "https://horizon-testnet.stellar.org");
   });
+});
+
+test("loadDotEnv loads a .env file without overriding the environment", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pulsar-env-"));
+  const file = join(dir, ".env");
+  writeFileSync(file, "# comment\nPULSAR_TEST_FROM_FILE=file\nPULSAR_TEST_SET=file\n");
+  withEnv({ PULSAR_TEST_FROM_FILE: undefined, PULSAR_TEST_SET: "shell" }, () => {
+    try {
+      assert.equal(loadDotEnv(file), true);
+      assert.equal(process.env.PULSAR_TEST_FROM_FILE, "file");
+      assert.equal(process.env.PULSAR_TEST_SET, "shell");
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  });
+});
+
+test("loadDotEnv is a no-op when the file doesn't exist", () => {
+  assert.equal(loadDotEnv(join(tmpdir(), "pulsar-no-such-dir", ".env")), false);
+});
+
+test("loadDotEnv surfaces errors other than a missing file", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pulsar-env-"));
+  try {
+    assert.throws(() => loadDotEnv(dir)); // a directory, not a file
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 });

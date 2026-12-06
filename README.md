@@ -29,7 +29,7 @@ pulsar-feeder/
 
 ## Getting Started
 
-Prerequisites: Node.js 20+ and a funded Stellar account.
+Prerequisites: Node.js 20.12 or newer and a funded Stellar account.
 
 ```bash
 git clone https://github.com/pulsar-oracle/pulsar-feeder.git
@@ -53,6 +53,8 @@ npm run start
 | `ACTIVE_FEEDS` | Comma-separated feed IDs, e.g. `XLM_USD,BTC_USD` | `XLM_USD` |
 | `MAX_SOURCE_DEVIATION_BPS` | Warn when a source is this far from the median (basis points, 100 = 1%) | `200` |
 | `HEALTH_PORT` | Serve `GET /health` on this port | disabled |
+
+Settings are read from `.env` in the working directory if it exists. Variables already set in the environment take precedence over the file.
 
 ### Running with Docker
 

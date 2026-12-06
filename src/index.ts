@@ -1,4 +1,4 @@
-import { loadConfig } from "./config";
+import { loadConfig, loadDotEnv } from "./config";
 import { BinanceAdapter, CoinGeckoAdapter, MedianAdapter } from "./adapters";
 import type { FeedAdapter } from "./adapters";
 import { submitFeedValue } from "./submitter";
@@ -38,6 +38,7 @@ async function runCycle(
 }
 
 async function main() {
+  loadDotEnv();
   const config = loadConfig();
   console.log(`Pulsar feeder starting on ${config.network}`);
   console.log(`Active feeds: ${config.activeFeeds.join(", ")}`);

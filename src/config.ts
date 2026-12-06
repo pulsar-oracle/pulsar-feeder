@@ -75,3 +75,19 @@ export function horizonUrl(config: Config): string {
     ? "https://horizon.stellar.org"
     : "https://horizon-testnet.stellar.org";
 }
+
+/**
+ * Load variables from a `.env` file (by default in the working directory)
+ * if it exists, as the setup instructions describe. Variables already set
+ * in the environment take precedence, so a shell export or Docker's
+ * `--env-file` still overrides the file. Returns whether a file was loaded.
+ */
+export function loadDotEnv(path = ".env"): boolean {
+  try {
+    process.loadEnvFile(path);
+    return true;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw err;
+  }
+}
