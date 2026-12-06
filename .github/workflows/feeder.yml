@@ -25,3 +25,20 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  docker:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t pulsar-feeder .
+      - name: Check the image starts
+        # Without a contract ID the feeder must exit with a config error,
+        # proving the compiled entry point runs inside the image.
+        run: |
+          set +e
+          out=$(docker run --rm pulsar-feeder 2>&1)
+          code=$?
+          echo "$out"
+          [ "$code" -ne 0 ] && echo "$out" | grep -q "Missing required env var"

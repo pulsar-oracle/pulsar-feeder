@@ -22,6 +22,7 @@ pulsar-feeder/
 │   ├── submitter.ts    # Stellar transaction builder & submitter
 │   └── adapters/       # Data source adapters (CoinGecko, Binance, ...)
 ├── .env.example
+├── Dockerfile
 ├── package.json
 └── tsconfig.json
 ```
@@ -52,6 +53,15 @@ npm run start
 | `ACTIVE_FEEDS` | Comma-separated feed IDs, e.g. `XLM_USD,BTC_USD` | `XLM_USD` |
 | `MAX_SOURCE_DEVIATION_BPS` | Warn when a source is this far from the median (basis points, 100 = 1%) | `200` |
 | `HEALTH_PORT` | Serve `GET /health` on this port | disabled |
+
+### Running with Docker
+
+```bash
+docker build -t pulsar-feeder .
+docker run -d --name pulsar-feeder --restart unless-stopped --env-file .env pulsar-feeder
+```
+
+The image runs as an unprivileged user and serves the [health check](#health-check) on port 8080, which Docker's `HEALTHCHECK` polls, so `docker ps` shows the container as `unhealthy` once a feed stops submitting. Docker alone doesn't restart unhealthy containers; Compose with an autoheal sidecar, Kubernetes, or an uptime monitor can act on it. Give `docker stop` time for a submission in progress to confirm (`docker stop -t 30`, or `stop_grace_period: 30s` in Compose).
 
 ## How Prices Are Sourced
 
