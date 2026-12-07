@@ -1,0 +1,8 @@
+# docker compose up -d
+services:
+  feeder:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    # Let a submission in progress confirm before the container is killed.
+    stop_grace_period: 30s

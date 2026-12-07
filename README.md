@@ -58,6 +58,8 @@ Settings are read from `.env` in the working directory if it exists. Variables a
 
 ### Running with Docker
 
+With Compose: `docker compose up -d` (see `docker-compose.yml`). Or directly:
+
 ```bash
 docker build -t pulsar-feeder .
 docker run -d --name pulsar-feeder --restart unless-stopped --env-file .env pulsar-feeder
