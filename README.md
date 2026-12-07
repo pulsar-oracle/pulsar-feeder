@@ -47,7 +47,7 @@ npm run start
 |----------|-------------|---------|
 | `STELLAR_NETWORK` | `testnet` or `mainnet` | `testnet` |
 | `SOROBAN_RPC_URL` | Soroban RPC endpoint | `https://soroban-testnet.stellar.org` |
-| `PULSAR_CONTRACT_ID` | Deployed aggregator contract ID | — |
+| `PULSAR_CONTRACT_ID` | Deployed aggregator contract ID. Pulsar's Testnet contract is [`CAPWRBNZUJQDKAGWF4HSKO65BTEUYSHFPUCPYDIE6PZ2FMHQDL3ZR4LI`](https://stellar.expert/explorer/testnet/contract/CAPWRBNZUJQDKAGWF4HSKO65BTEUYSHFPUCPYDIE6PZ2FMHQDL3ZR4LI) | — |
 | `FEEDER_SECRET_KEY` | Feeder's Stellar secret key | — |
 | `SUBMISSION_INTERVAL` | Seconds between submissions | `60` |
 | `ACTIVE_FEEDS` | Comma-separated feed IDs, e.g. `XLM_USD,BTC_USD` | `XLM_USD` |
