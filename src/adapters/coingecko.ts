@@ -1,5 +1,6 @@
 import type { FeedAdapter } from "./index";
 import { fetchJson } from "./http";
+import { toScaledPrice } from "./price";
 
 const COINGECKO_IDS: Record<string, string> = {
   XLM_USD: "stellar",
@@ -22,8 +23,6 @@ export class CoinGeckoAdapter implements FeedAdapter {
     const data = await fetchJson<Record<string, { usd: number }>>(url, "CoinGecko");
     const price = data[coinId]?.usd;
     if (price == null) throw new Error(`No price returned for ${coinId}`);
-
-    // Scale to 6 decimal places as integer
-    return BigInt(Math.round(price * 1_000_000));
+    return toScaledPrice(price, "CoinGecko");
   }
 }

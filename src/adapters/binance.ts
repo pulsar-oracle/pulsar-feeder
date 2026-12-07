@@ -1,5 +1,6 @@
 import type { FeedAdapter } from "./index";
 import { fetchJson } from "./http";
+import { toScaledPrice } from "./price";
 
 const BINANCE_SYMBOLS: Record<string, string> = {
   XLM_USD: "XLMUSDT",
@@ -20,10 +21,6 @@ export class BinanceAdapter implements FeedAdapter {
 
     const url = `https://api.binance.com/api/v3/ticker/price?symbol=${symbol}`;
     const data = await fetchJson<{ price: string }>(url, "Binance");
-    const price = parseFloat(data.price);
-    if (isNaN(price)) throw new Error(`Invalid price from Binance for ${symbol}`);
-
-    // Scale to 6 decimal places as integer
-    return BigInt(Math.round(price * 1_000_000));
+    return toScaledPrice(parseFloat(data.price), "Binance");
   }
 }
