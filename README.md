@@ -10,7 +10,7 @@ Feeder nodes fetch data from external sources (CEXs, price APIs, etc.), sign it 
 |------------|----------|
 | [pulsar-contracts](https://github.com/pulsar-oracle/pulsar-contracts) | Soroban aggregator contract (Rust) |
 | **pulsar-feeder** (this repo) | Off-chain feeder node (TypeScript) |
-| [pulsar-website](https://github.com/pulsar-oracle/pulsar-website) | Landing page |
+| [pulsar-frontend](https://github.com/pulsar-oracle/pulsar-frontend) | Landing page |
 
 ## Project Structure
 
