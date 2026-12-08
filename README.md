@@ -20,6 +20,7 @@ pulsar-feeder/
 │   ├── index.ts        # Entry point
 │   ├── config.ts       # Environment config loading & validation
 │   ├── submitter.ts    # Stellar transaction builder & submitter
+│   ├── contract-errors.ts  # Decodes the contract's error codes
 │   └── adapters/       # Data source adapters (CoinGecko, Binance, ...)
 ├── .env.example
 ├── Dockerfile
@@ -80,6 +81,8 @@ The contract only accepts submissions from feeders the admin has approved (`add_
 ## Submission Retries
 
 Transient failures (network errors, RPC congestion, a stale sequence number, confirmation timeouts) are retried up to 3 times with exponential backoff. Failures retrying can't fix are not: the contract rejecting the call (e.g. the feeder isn't authorized yet), a transaction that failed on-chain, or an invalid secret key.
+
+When the contract rejects a submission, the log says why and what to do about it. The contract's error codes are decoded: `Error(Contract, #3)` becomes "this feeder is not authorized (ask the admin to run add_feeder)". Codes the feeder doesn't know are logged unchanged.
 
 ## Health Check
 
