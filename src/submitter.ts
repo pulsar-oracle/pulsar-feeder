@@ -9,6 +9,7 @@ import {
   rpc,
 } from "@stellar/stellar-sdk";
 import type { Config } from "./config";
+import { describeContractError } from "./contract-errors";
 import { PermanentError } from "./retry";
 
 const TX_TIMEOUT_SECONDS = 30;
@@ -107,10 +108,12 @@ export async function submitFeedValue(
     .build();
 
   // Simulate ourselves (rather than prepareTransaction) so a contract
-  // rejection, e.g. "feeder not authorized", is reported as permanent.
+  // rejection, e.g. an unauthorized feeder, is reported as permanent.
   const simulation = await server.simulateTransaction(transaction);
   if (rpc.Api.isSimulationError(simulation)) {
-    throw new PermanentError(`Contract rejected submit for ${feedId}: ${simulation.error}`);
+    throw new PermanentError(
+      `Contract rejected submit for ${feedId}: ${describeContractError(simulation.error)}`
+    );
   }
   const prepared = rpc.assembleTransaction(transaction, simulation).build();
   prepared.sign(keypair);
