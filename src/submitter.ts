@@ -16,8 +16,17 @@ const TX_TIMEOUT_SECONDS = 30;
 const POLL_INTERVAL_MS = 2000;
 const POLL_TIMEOUT_MS = 30_000;
 
-export function networkPassphrase(network: Config["network"]): string {
-  return network === "mainnet" ? Networks.PUBLIC : Networks.TESTNET;
+/** The SDK refuses plain http unless told otherwise; allow it for a local network. */
+export function rpcOptions(rpcUrl: string): rpc.Server.Options {
+  return { allowHttp: rpcUrl.startsWith("http://") };
+}
+
+/** The passphrase transactions are signed for: `NETWORK_PASSPHRASE` if set, else the one for `network`. */
+export function networkPassphrase(
+  config: Pick<Config, "network" | "networkPassphrase">
+): string {
+  if (config.networkPassphrase) return config.networkPassphrase;
+  return config.network === "mainnet" ? Networks.PUBLIC : Networks.TESTNET;
 }
 
 /**
@@ -80,7 +89,7 @@ export async function submitFeedValue(
   feedId: string,
   value: bigint
 ): Promise<string> {
-  const server = new rpc.Server(config.rpcUrl);
+  const server = new rpc.Server(config.rpcUrl, rpcOptions(config.rpcUrl));
   let keypair: Keypair;
   try {
     keypair = Keypair.fromSecret(config.secretKey);
@@ -101,7 +110,7 @@ export async function submitFeedValue(
 
   const transaction = new TransactionBuilder(account, {
     fee: BASE_FEE,
-    networkPassphrase: networkPassphrase(config.network),
+    networkPassphrase: networkPassphrase(config),
   })
     .addOperation(operation)
     .setTimeout(TX_TIMEOUT_SECONDS)

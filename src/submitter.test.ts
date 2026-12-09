@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { xdr } from "@stellar/stellar-sdk";
-import { assertAccepted } from "./submitter";
+import { assertAccepted, networkPassphrase, rpcOptions } from "./submitter";
 import { PermanentError } from "./retry";
 
 test("assertAccepted passes PENDING and DUPLICATE", () => {
@@ -28,4 +28,18 @@ test("assertAccepted tolerates a missing error result", () => {
   assert.throws(() => assertAccepted({ status: "ERROR" }, "XLM_USD"), {
     message: "Transaction rejected for XLM_USD: unknown",
   });
+});
+
+test("networkPassphrase uses the override, else the network's", () => {
+  assert.match(networkPassphrase({ network: "testnet" }), /Test SDF Network/);
+  assert.match(networkPassphrase({ network: "mainnet" }), /Public Global Stellar Network/);
+  assert.equal(
+    networkPassphrase({ network: "testnet", networkPassphrase: "Standalone Network ; February 2017" }),
+    "Standalone Network ; February 2017"
+  );
+});
+
+test("rpcOptions allows http only for http:// URLs", () => {
+  assert.equal(rpcOptions("http://localhost:8000/rpc").allowHttp, true);
+  assert.equal(rpcOptions("https://soroban-testnet.stellar.org").allowHttp, false);
 });

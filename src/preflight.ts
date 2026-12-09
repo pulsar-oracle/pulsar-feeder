@@ -7,7 +7,7 @@ import {
   scValToNative,
 } from "@stellar/stellar-sdk";
 import type { Config } from "./config";
-import { networkPassphrase } from "./submitter";
+import { networkPassphrase, rpcOptions } from "./submitter";
 
 export interface ContractState {
   /** Feeder addresses authorized on the contract (`list_feeders`) */
@@ -53,7 +53,7 @@ async function readContract(
   const account = await server.getAccount(sourceAddress);
   const tx = new TransactionBuilder(account, {
     fee: BASE_FEE,
-    networkPassphrase: networkPassphrase(config.network),
+    networkPassphrase: networkPassphrase(config),
   })
     .addOperation(new Contract(config.contractId).call(method))
     .setTimeout(30)
@@ -69,7 +69,7 @@ async function readContract(
 
 /** Read the feeder allowlist and feed registry from the contract. */
 export async function readContractState(config: Config, feederAddress: string): Promise<ContractState> {
-  const server = new rpc.Server(config.rpcUrl);
+  const server = new rpc.Server(config.rpcUrl, rpcOptions(config.rpcUrl));
   const [feeders, feeds] = await Promise.all([
     readContract(server, config, feederAddress, "list_feeders"),
     readContract(server, config, feederAddress, "list_feeds"),

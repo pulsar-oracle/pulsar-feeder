@@ -3,6 +3,8 @@
 export interface Config {
   network: "testnet" | "mainnet";
   rpcUrl: string;
+  /** Overrides the passphrase implied by `network`, e.g. for a local quickstart network. */
+  networkPassphrase?: string;
   contractId: string;
   secretKey: string;
   intervalSeconds: number;
@@ -59,6 +61,7 @@ export function loadConfig(): Config {
 
   return {
     network: parseNetwork(process.env.STELLAR_NETWORK),
+    networkPassphrase: process.env.NETWORK_PASSPHRASE?.trim() || undefined,
     rpcUrl: process.env.SOROBAN_RPC_URL ?? "https://soroban-testnet.stellar.org",
     contractId: required("PULSAR_CONTRACT_ID"),
     secretKey: required("FEEDER_SECRET_KEY"),

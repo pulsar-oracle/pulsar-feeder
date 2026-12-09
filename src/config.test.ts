@@ -135,3 +135,15 @@ test("loadDotEnv surfaces errors other than a missing file", () => {
     rmSync(dir, { recursive: true });
   }
 });
+
+test("loadConfig reads an optional NETWORK_PASSPHRASE", () => {
+  withEnv({ ...REQUIRED_ENV, NETWORK_PASSPHRASE: undefined }, () => {
+    assert.equal(loadConfig().networkPassphrase, undefined);
+  });
+  withEnv({ ...REQUIRED_ENV, NETWORK_PASSPHRASE: "  Standalone Network ; February 2017 " }, () => {
+    assert.equal(loadConfig().networkPassphrase, "Standalone Network ; February 2017");
+  });
+  withEnv({ ...REQUIRED_ENV, NETWORK_PASSPHRASE: "  " }, () => {
+    assert.equal(loadConfig().networkPassphrase, undefined);
+  });
+});
