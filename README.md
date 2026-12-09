@@ -48,6 +48,7 @@ npm run start
 |----------|-------------|---------|
 | `STELLAR_NETWORK` | `testnet` or `mainnet` | `testnet` |
 | `SOROBAN_RPC_URL` | Soroban RPC endpoint | `https://soroban-testnet.stellar.org` |
+| `NETWORK_PASSPHRASE` | Overrides the passphrase implied by `STELLAR_NETWORK`, e.g. `Standalone Network ; February 2017` for a local network started with `stellar container start local` (use `http://localhost:8000/rpc` as `SOROBAN_RPC_URL`) | derived from `STELLAR_NETWORK` |
 | `PULSAR_CONTRACT_ID` | Deployed aggregator contract ID. Pulsar's Testnet contract is [`CAPWRBNZUJQDKAGWF4HSKO65BTEUYSHFPUCPYDIE6PZ2FMHQDL3ZR4LI`](https://stellar.expert/explorer/testnet/contract/CAPWRBNZUJQDKAGWF4HSKO65BTEUYSHFPUCPYDIE6PZ2FMHQDL3ZR4LI) | — |
 | `FEEDER_SECRET_KEY` | Feeder's Stellar secret key | — |
 | `SUBMISSION_INTERVAL` | Seconds between submissions | `60` |
