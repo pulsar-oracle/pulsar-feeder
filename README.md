@@ -103,6 +103,16 @@ Set `HEALTH_PORT` to serve `GET /health`. It returns `200` while every active fe
 
 On `SIGTERM` or `SIGINT` (`docker stop`, Kubernetes, Ctrl-C) the feeder lets the submission in progress confirm, skips the rest of the cycle and any retries, and exits. Between cycles it exits at once. A second signal exits immediately. If the process is killed before a submission confirms, the transaction may still land; it just isn't logged.
 
+## Supported Feeds
+
+| Feed ID | CoinGecko id | Binance symbol |
+|---------|--------------|----------------|
+| `XLM_USD` | `stellar` | `XLMUSDT` |
+| `BTC_USD` | `bitcoin` | `BTCUSDT` |
+| `ETH_USD` | `ethereum` | `ETHUSDT` |
+
+Prices are scaled by 1,000,000 (`$0.12` is `120000`). A feed in `ACTIVE_FEEDS` that a source doesn't map is reported as that source failing; the others still count.
+
 ## Adding a Data Source
 
 Implement the `FeedAdapter` interface in `src/adapters/`, using `fetchJson` from `src/adapters/http.ts` so requests time out:
